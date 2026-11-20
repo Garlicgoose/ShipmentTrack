@@ -18,6 +18,7 @@ from PySide6.QtCore import QTimer
 def main():
     # QApplication 可能会消费命令行参数，必须提前读取冒烟标记。
     smoke_test = "--smoke-test" in sys.argv
+    verify_install = "--verify-install" in sys.argv
     app = QApplication(sys.argv)
     app.setApplicationName("Shipment Track")
     try:
@@ -58,6 +59,15 @@ def main():
     # 退出时兜底：把程序启动的浏览器窗口全部关掉，不要留在桌面上
     app.aboutToQuit.connect(close_all_launched_browsers)
 
+    if verify_install:
+        import json
+        import license as license_mod
+        from units import get_data_path
+        ready, _state, _error = license_mod.verify(license_mod.get_current_machine_id(), force=True)
+        document = {'ready': ready, 'workspace': license_mod._verifier.workspace}
+        (get_data_path() / 'installation-check.json').write_text(json.dumps(document), encoding='utf-8')
+        return 0 if ready else 4
+
     # 打包后的离线冒烟测试：只验证依赖、资源和主窗口可创建，
     # 不进入授权检查，也不会启动任何查询任务。
     if smoke_test:
@@ -71,6 +81,9 @@ def main():
                 "modules.tracking_runner",
                 "modules.pod_audit",
                 "modules.excel_reconcile",
+                "modules.excel_merge",
+                "modules.runtime_bridge",
+                "modules.control_runtime",
                 "modules.dhl_module",
                 "modules.dsv_module",
                 "modules.ei_module",

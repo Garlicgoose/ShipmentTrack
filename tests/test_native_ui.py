@@ -44,7 +44,7 @@ class NativeUiTests(unittest.TestCase):
         self.app.processEvents()
         self.temp_dir.cleanup()
 
-    def test_native_shell_has_three_pages_and_app_info(self):
+    def test_native_shell_has_three_pages_without_update_or_information_controls(self):
         self.assertGreaterEqual(self.window.width(), 1380)
         self.assertGreaterEqual(self.window.height(), 880)
         self.assertEqual(1080, self.window.minimumWidth())
@@ -60,16 +60,9 @@ class NativeUiTests(unittest.TestCase):
         self.assertFalse(Path("assets/github_avatar.jpg").exists())
         sidebar = self.window.findChild(QFrame, "sidebar")
         self.assertEqual(168, sidebar.width())
-        popup_labels = [
-            label.text() for label in self.window.app_info_popup.findChildren(QLabel)
-            if label.text()
-        ]
-        self.assertEqual(
-            ["ShipmentTrack", f"ShipmentTrack v{APP_VERSION}"]
-            + [f"•  {feature}" for feature in APP_FEATURES],
-            popup_labels,
-        )
-        self.assertEqual("应用信息", self.window.app_info_button.text())
+        self.assertFalse(hasattr(self.window, 'app_info_popup'))
+        self.assertFalse(hasattr(self.window, 'app_info_button'))
+        self.assertFalse(any(button.text() in ('应用信息', '检查更新', '更新日志') for button in self.window.findChildren(QPushButton)))
         self.assertEqual([], self.window.settings_page.findChildren(QScrollArea))
         tabs = self.window.settings_page.settings_tabs
         self.assertEqual(4, tabs.count())
@@ -89,11 +82,7 @@ class NativeUiTests(unittest.TestCase):
                 for carrier, field in self.window.settings_page.audit_rate_inputs.items()
             },
         )
-        self.assertEqual("1.3.1", APP_VERSION)
-        popup_buttons = [
-            button.text() for button in self.window.app_info_popup.findChildren(QPushButton)
-        ]
-        self.assertEqual(["更新日志", "检查更新"], popup_buttons)
+        self.assertEqual("1.4.0", APP_VERSION)
 
     def test_tracking_page_has_smooth_progress_and_live_table(self):
         self.assertGreaterEqual(self.window.tracking_table.minimumHeight(), 140)

@@ -16,7 +16,8 @@ from urllib.request import Request, urlopen
 from units import get_data_path
 
 
-CURRENT_VERSION = "1.3.1"
+CURRENT_VERSION = "1.4.0"
+FINAL_BUILD = True
 UPDATE_MANIFEST_URL = (
     "https://raw.githubusercontent.com/Garlicgoose/ShipmentTrack/main/release/update.json"
 )
@@ -75,6 +76,8 @@ def validate_manifest(document: Any) -> dict:
 
 
 def fetch_update_manifest(timeout: int = 12) -> dict | None:
+    if FINAL_BUILD:
+        return None
     request = Request(
         f"{UPDATE_MANIFEST_URL}?t={int(time.time())}",
         headers={"User-Agent": f"ShipmentTrack/{CURRENT_VERSION}"},

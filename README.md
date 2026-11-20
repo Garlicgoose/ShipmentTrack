@@ -1,9 +1,9 @@
-# ShipmentTrack v1.3.1
+# ShipmentTrack 最终版（1.4.0）
 
 PySide6 原生 Windows 工具，用于批量查询 DHL / DSV / EI / UPS / FedEx
 运单状态、下载已送达货件的 POD，以及合并并核对检验表和 Droplist。
 
-1.3.1 修复 EI S 海运查询状态读取；保留 1.3 的 FedEx POD 双模式、UPS POD 校验和 Droplist 自检功能。
+保留快递查询、POD 文件处理及 Excel 合并工作流，应用不再检查或提示后续版本。
 
 ## 运行（源码）
 ```

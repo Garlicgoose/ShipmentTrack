@@ -233,6 +233,8 @@ class ManualFedExPodSession:
         return str(main_pdf), snapshot
 
     def save_current(self, number, expected_page, snapshot=None):
+        from modules.runtime_access import before_request
+        before_request('pod')
         """Inspect once, then save only the expected main or detail page."""
         number = normalize_tracking_number(number)
         page = self._find_fedex_page(timeout_seconds=2.0)

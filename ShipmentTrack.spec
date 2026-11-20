@@ -23,7 +23,6 @@ if not (authorization_source / "authorization" / "__init__.py").is_file():
 datas = [
     ("assets/app_icon.ico", "assets"),
     ("assets/app_icon.png", "assets"),
-    ("CHANGELOG.md", "."),
     ("docs/FILENAME_MAPPING_GUIDE.md", "docs"),
 ]
 binaries = []
@@ -43,6 +42,7 @@ hiddenimports = [
     "modules.fedex_web_pod",
     "modules.real_browser",
     "modules.excel_reconcile",
+    "modules.excel_merge",
 ]
 
 a = Analysis(
@@ -88,6 +88,8 @@ a.binaries = [
 # Analysis must inspect the plain modules to discover cryptography, then the
 # archive entries are replaced with their PyArmor-generated counterparts.
 def _protected_source(name):
+    if name in {"modules.control_runtime", "modules.device_rules", "modules.runtime_access", "modules.runtime_bridge"}:
+        return auth_obfuscated / Path(*name.split('.')).with_suffix('.py')
     if name == "license":
         return auth_obfuscated / "license.py"
     if name == "authorization":

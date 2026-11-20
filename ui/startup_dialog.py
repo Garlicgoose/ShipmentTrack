@@ -47,7 +47,7 @@ class StartupDialog(QDialog):
 
     def _start_check(self):
         self._worker = TaskWorker(
-            lambda log, progress: self._do_check())
+            lambda log, progress: self._do_check(), protected=False)
         self._worker.finished_ok.connect(self._on_done)
         self._worker.start()
 

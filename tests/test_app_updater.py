@@ -28,6 +28,10 @@ class _Response:
 
 
 class AppUpdaterTests(unittest.TestCase):
+    def test_final_build_never_contacts_the_update_service(self):
+        self.assertTrue(app_updater.FINAL_BUILD)
+        with mock.patch.object(app_updater, 'urlopen', side_effect=AssertionError('unexpected network')):
+            self.assertIsNone(app_updater.fetch_update_manifest())
     def manifest(self, content=b"MZ" + b"x" * 2048, version="1.6"):
         return {
             "version": version,

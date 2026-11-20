@@ -1,13 +1,15 @@
 # 共享程序授权管理
 
+Cairn 1.08 / ShipmentTrack 最终版以控制仓库的 DESKTOP_CONTROLS.md 为准：录入机器豁免全部全局状态，单机设置优先；删除后跟随全局。以下旧命令保留作历史参考，日常使用 GitHub Actions → Desktop controls。
+
+
 ## 当前已经生成的文件
 
 管理员目录位于：
 
 `C:\Users\admin\Documents\Shared-App-License-Admin`
 
-- `ed25519-private.key`：签名私钥。只保存在管理员电脑和离线备份中，禁止上传、
-  禁止放入项目、禁止交给使用者。
+- `ed25519-private.key`：签名私钥。保存在管理员电脑、离线备份和所有者于 2026-11-21 明确批准的 GitHub Actions Secret 中；禁止提交仓库文件、放入客户端或交给使用者。
 - `ed25519-public.key`：验证公钥。已经嵌入 ShipmentTrack，以后其他程序复用它。
 - `machines.json`：管理员编辑的机器开关源文件，可填写原始机器码及 true/false。
 - `authorization.json`：签名后的公开文件，需要上传到 GitHub。

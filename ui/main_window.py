@@ -36,7 +36,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from modules.excel_reconcile import merge_and_reconcile_excel
+from modules.runtime_bridge import run_excel as merge_and_reconcile_excel
+from modules.runtime_access import workspace
 from modules.fedex_manual_pod import refresh_pod_audit, update_tracking_result_file
 from modules.pod_files import move_pod_files, update_tracking_pod_paths
 from modules import app_updater
@@ -106,13 +107,13 @@ class MainWindow(QMainWindow):
         self._tracking_timer = QTimer(self)
         self._tracking_timer.setInterval(500)
         self._tracking_timer.timeout.connect(self._update_tracking_elapsed)
+        self._workspace = workspace()
         self._build_ui()
+        self._apply_workspace()
         self._service_check_timer = QTimer(self)
-        self._service_check_timer.setInterval(60 * 60 * 1000)
+        self._service_check_timer.setInterval(30 * 1000)
         self._service_check_timer.timeout.connect(self._refresh_service_state)
         self._service_check_timer.start()
-        if getattr(sys, "frozen", False):
-            QTimer.singleShot(2500, lambda: self.check_for_updates(manual=False))
 
     def _build_ui(self):
         self.setWindowTitle("ShipmentTrack")
@@ -181,26 +182,16 @@ class MainWindow(QMainWindow):
         self.nav_buttons[0].setChecked(True)
         layout.addStretch(1)
 
-        profile_line = QFrame()
-        profile_line.setFixedHeight(1)
-        profile_line.setStyleSheet("background:#29485F;border:none;")
-        layout.addWidget(profile_line)
-        layout.addSpacing(8)
-        self.app_info_button = QPushButton("应用信息")
-        self.app_info_button.setObjectName("appInfoButton")
-        self.app_info_button.setCursor(Qt.PointingHandCursor)
-        self.app_info_popup = AppInfoPopup(
-            f"ShipmentTrack v{APP_VERSION}",
-            APP_FEATURES,
-            self,
-        )
-        self.app_info_button.clicked.connect(
-            lambda: position_popup(self.app_info_popup, self.app_info_button)
-        )
-        self.app_info_popup.changelog_requested.connect(self.show_changelog)
-        self.app_info_popup.update_requested.connect(lambda: self.check_for_updates(manual=True))
-        layout.addWidget(self.app_info_button)
         return sidebar
+
+    def _apply_workspace(self):
+        self._workspace = workspace()
+        simple = self._workspace == 1
+        self.nav_buttons[1].setText("Excel 合并" if simple else "Excel 合并与核对")
+        self.excel_title.setText("Excel 合并" if simple else "合并并核对")
+        self.excel_run_button.setText("开始合并" if simple else "开始合并与核对")
+        self.excel_table.setVisible(not simple)
+        self.open_droplist_check.setVisible(not simple)
 
     def show_changelog(self):
         self.app_info_popup.hide()
@@ -212,6 +203,8 @@ class MainWindow(QMainWindow):
         )
 
     def check_for_updates(self, manual=False):
+        if app_updater.FINAL_BUILD:
+            return
         self.app_info_popup.hide()
         if self._update_check_worker and self._update_check_worker.isRunning():
             if manual:
@@ -281,9 +274,9 @@ class MainWindow(QMainWindow):
 
         def task(log, progress, item):
             import license as license_mod
-            item(license_mod.verify(license_mod.get_current_machine_id()))
+            item(license_mod.verify(license_mod.get_current_machine_id(), force=True))
 
-        self._service_check_worker = TaskWorker(task, self)
+        self._service_check_worker = TaskWorker(task, self, protected=False)
         self._service_check_worker.item.connect(self._handle_service_state)
         self._service_check_worker.finished_ok.connect(self._finish_service_check)
         self._service_check_worker.start()
@@ -291,12 +284,14 @@ class MainWindow(QMainWindow):
     def _handle_service_state(self, result):
         ok, _mode, _error = result
         if ok:
+            if self._workspace != workspace():
+                self._apply_workspace()
             return
         self._service_check_timer.stop()
         QMessageBox.critical(
             self,
             "ShipmentTrack",
-            "当前操作暂时不可用，请稍后重试。",
+            "当前操作无法完成，请稍后重试。",
         )
         QTimer.singleShot(0, self.close)
 
@@ -593,6 +588,7 @@ class MainWindow(QMainWindow):
         input_layout.setContentsMargins(18, 16, 18, 16)
         input_layout.setSpacing(10)
         title = QLabel("合并并核对")
+        self.excel_title = title
         title.setObjectName("sectionTitle")
         input_layout.addWidget(title)
         for label, attribute, value, mode in (
@@ -821,7 +817,7 @@ class MainWindow(QMainWindow):
         delivery_statuses = self.store.load_delivery_statuses()
 
         def task(log, progress, item, paused):
-            from modules.tracking_runner import run_tracking
+            from modules.runtime_bridge import run_tracking
             return run_tracking(
                 input_file=run_settings["tracking_input_file"],
                 output_dir=run_settings["tracking_output_dir"],
@@ -1268,6 +1264,13 @@ class MainWindow(QMainWindow):
         return ok
 
     def _show_excel_result(self, result):
+        if workspace() == 1:
+            self.excel_summary.setText(f"检验表 {result.inspect_files} 个 / {result.inspect_rows} 行　Droplist {result.droplist_files} 个 / {result.droplist_rows} 行")
+            self._excel_output_paths = {}
+            if result.inspect_output_file: self._excel_output_paths['inspect'] = result.inspect_output_file
+            if result.droplist_output_file: self._excel_output_paths['droplist'] = result.droplist_output_file
+            self._refresh_output_buttons(1)
+            return
         self.excel_table.setRowCount(0)
         for row_data in result.rows:
             row = self.excel_table.rowCount()
@@ -1332,10 +1335,10 @@ class MainWindow(QMainWindow):
 
     def _excel_finished(self, ok, error):
         self.excel_run_button.setEnabled(True)
-        self.excel_run_button.setText("开始合并与核对")
+        self.excel_run_button.setText("开始合并" if workspace() == 1 else "开始合并与核对")
         if ok:
             self._animate_progress(self.excel_progress, self._excel_progress_anim, self.excel_progress_text, 100)
-            self._show_status("Excel 合并与核对完成")
+            self._show_status("Excel 合并完成" if workspace() == 1 else "Excel 合并与核对完成")
         else:
             self.excel_summary.setText("处理失败")
             self._show_status("Excel 处理失败")

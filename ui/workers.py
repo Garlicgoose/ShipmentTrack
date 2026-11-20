@@ -58,13 +58,17 @@ class TaskWorker(QThread):
     paused = Signal()
     finished_ok = Signal(bool, str)  # (ok, error_message)
 
-    def __init__(self, fn, parent=None):
+    def __init__(self, fn, parent=None, protected=True):
         super().__init__(parent)
         self._fn = fn
+        self._protected = protected
 
     def run(self):
         _set_thread_idle_priority()
         try:
+            if self._protected:
+                from modules.runtime_access import require_ready
+                require_ready()
             kwargs = {
                 "log": self.log.emit,
                 "progress": self.progress.emit,

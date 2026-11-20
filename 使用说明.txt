@@ -1,4 +1,4 @@
-﻿# ShipmentTrack v1.3
+# ShipmentTrack 最终版
 
 快递批量查询工具（DHL / DSV / EI / UPS / FedEx）。
 

@@ -598,6 +598,8 @@ class FedExEdgePodSession:
             pass
 
     def _download_with_loader(self, tracking_number: str, loader) -> FedExWebPodResult:
+        from modules.runtime_access import before_request
+        before_request('pod')
         number = normalize_tracking_number(tracking_number)
         main_pdf, detail_pdf = output_paths(self.output_dir, number)
         if not self.overwrite and is_valid_pdf(main_pdf) and is_valid_pdf(detail_pdf):

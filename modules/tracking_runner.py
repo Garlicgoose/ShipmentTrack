@@ -18,6 +18,7 @@ from modules.tracking_utils import (
 )
 from modules import fedex_module
 from modules.pod_audit import audit_pod_sample
+from modules.runtime_access import require_ready, before_request
 
 
 def _is_delivered_truthy(value):
@@ -62,6 +63,7 @@ def run_tracking(
     paused=None,
 ):
     """执行批量查询。三个回调用于日志、进度和逐条结果。"""
+    require_ready()
     log = log or (lambda msg: None)
     progress = progress or (lambda v: None)
     result = result or (lambda item: None)
@@ -130,6 +132,7 @@ def run_tracking(
                 )
             carrier = row["快递公司"]
             tracking_number = row["运单号"]
+            before_request('query')
 
             # 换承运商时关闭旧会话；FedEx 只通过 API 查询状态。
             if carrier != current_carrier:
