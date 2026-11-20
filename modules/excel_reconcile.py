@@ -980,6 +980,8 @@ def merge_and_reconcile_excel(
     mapping_rules: Iterable[FilenameMappingRule],
     progress_callback: ProgressCallback = None,
 ) -> ExcelReconcileResult:
+    from modules.runtime_access import require_full_feature
+    require_full_feature()
     inspect_folder = Path(inspect_folder) if inspect_folder else None
     droplist_folder = Path(droplist_folder) if droplist_folder else None
     output_dir = Path(output_dir)

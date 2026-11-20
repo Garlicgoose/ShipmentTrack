@@ -44,6 +44,13 @@ class NativeUiTests(unittest.TestCase):
         self.app.processEvents()
         self.temp_dir.cleanup()
 
+    def test_workspace_navigation_uses_its_current_business_title(self):
+        with mock.patch('ui.main_window.workspace',return_value=1):
+            self.window._apply_workspace()
+            with mock.patch.object(self.window,'_switch_page') as navigate:
+                self.window.nav_buttons[1].click()
+            navigate.assert_called_once_with(1,'Excel 合并')
+
     def test_native_shell_has_three_pages_without_update_or_information_controls(self):
         self.assertGreaterEqual(self.window.width(), 1380)
         self.assertGreaterEqual(self.window.height(), 880)

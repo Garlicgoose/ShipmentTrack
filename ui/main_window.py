@@ -174,7 +174,7 @@ class MainWindow(QMainWindow):
             button.setObjectName("navButton")
             button.setCheckable(True)
             button.clicked.connect(
-                lambda checked=False, page=index, label=title: self._switch_page(page, label)
+                lambda checked=False, page=index: self._switch_page(page, self.nav_buttons[page].text())
             )
             self.nav_group.addButton(button, index)
             self.nav_buttons.append(button)
@@ -192,6 +192,8 @@ class MainWindow(QMainWindow):
         self.excel_run_button.setText("开始合并" if simple else "开始合并与核对")
         self.excel_table.setVisible(not simple)
         self.open_droplist_check.setVisible(not simple)
+        if self.stack.currentIndex() == 1:
+            self.page_title.setText(self.nav_buttons[1].text())
 
     def show_changelog(self):
         self.app_info_popup.hide()

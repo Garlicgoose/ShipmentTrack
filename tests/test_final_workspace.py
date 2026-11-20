@@ -1,6 +1,7 @@
 import hashlib
 import tempfile
 import unittest
+import sys
 from pathlib import Path
 from unittest.mock import patch
 from openpyxl import Workbook, load_workbook
@@ -8,6 +9,11 @@ from modules.device_rules import resolve_mode
 
 
 class FinalWorkspaceTests(unittest.TestCase):
+    def test_detailed_reconciliation_cannot_be_called_directly_from_the_other_workspace(self):
+        from modules.excel_reconcile import merge_and_reconcile_excel
+        with patch.object(sys,'frozen',True,create=True), patch('modules.runtime_access.require_ready'), \
+                patch('modules.runtime_access.workspace',return_value=1), self.assertRaises(PermissionError):
+            merge_and_reconcile_excel(None,None,Path('unused'),[])
     def test_registered_devices_keep_their_own_state(self):
         device = 'a' * 64
         self.assertEqual(resolve_mode(False, {device: True, 'shipment:remove': True}, device, 'shipment'), 'full')

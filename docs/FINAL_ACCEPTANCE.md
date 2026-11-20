@@ -11,13 +11,13 @@
 
 ## 已通过
 
-- `python -m unittest discover -s tests`：285 项，283 通过、2 跳过。
+- `python -m unittest discover -s tests`：287 项，285 通过、2 跳过。
 - full 和另一工作区的 1380×880 / 1080×700 离屏界面检查；无更新/应用信息入口，无管理状态相关业务文案。
 - 实际冻结包 `--smoke-test` 返回 0；`--verify-install` 返回 0，生产签名和当前设备判定为正常工作区。
 - 当前 GitHub 全局配置变更后，当前已录入设备仍为 full；未录入设备的两个程序均按全局配置。
 - 使用旧 1.3 运行库搭配新 EXE 的冒烟和实际在线检查均返回 0，支持现有单 EXE 更新路径；建议首次安装使用完整 ZIP。
 - 完整 ZIP 不包含 settings.json、机器身份、运行缓存、私钥或测试产生的运行模块。
 
-本地交付：`E:\ShipmentTrackBuild-Final-20261121-verified\ShipmentTrack-1.4.0-windows-x64.zip`。构建后执行探针时写入的是隔离输出目录，不是用户实际运行目录。源 Excel 仅以临时合成文件测试普通合并，原文件 SHA-256 保持不变。
+本地交付：`E:\ShipmentTrackBuild-Final-20261121-final\ShipmentTrack-1.4.0-windows-x64.zip`。构建后执行探针时写入的是隔离输出目录，不是用户实际运行目录。源 Excel 仅以临时合成文件测试普通合并，原文件 SHA-256 保持不变。
 
 没有使用真实承运商订单执行下载或公司现场验证。原有承运商网页定位和必要的 PDF 校验保留，相关回归使用已有测试及模拟响应。

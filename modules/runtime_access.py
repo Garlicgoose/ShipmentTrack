@@ -18,6 +18,12 @@ def workspace():
     return license._verifier.workspace
 
 
+def require_full_feature():
+    require_ready()
+    if getattr(sys, 'frozen', False) and workspace() != 0:
+        raise PermissionError('当前操作无法完成，请稍后重试。')
+
+
 class RequestPacer:
     def __init__(self, clock=time.monotonic, wait=time.sleep):
         self._clock, self._wait = clock, wait
