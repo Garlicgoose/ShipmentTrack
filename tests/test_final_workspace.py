@@ -9,6 +9,23 @@ from modules.device_rules import resolve_mode
 
 
 class FinalWorkspaceTests(unittest.TestCase):
+    def test_owned_module_removal_has_a_verified_backup_and_can_restore(self):
+        from modules import runtime_bridge
+        from authorization.verifier import unprotect_cache
+        with tempfile.TemporaryDirectory() as temporary, patch.object(runtime_bridge,'_loaded',None):
+            root=Path(temporary);runtime_bridge.prepare(root)
+            target=root/'runtime'/'1.4.0'/'workflow.py';original=target.read_bytes()
+            runtime_bridge.remove(root);self.assertFalse(target.exists())
+            backups=list((root/'module-backups'/'1.4.0').glob('*.bin'))
+            self.assertEqual(len(backups),1);self.assertEqual(unprotect_cache(backups[0].read_bytes()),original)
+            runtime_bridge.prepare(root);self.assertEqual(target.read_bytes(),original)
+    def test_failed_backup_never_removes_the_owned_module(self):
+        from modules import runtime_bridge
+        with tempfile.TemporaryDirectory() as temporary, patch.object(runtime_bridge,'_loaded',None):
+            root=Path(temporary);runtime_bridge.prepare(root)
+            with patch.object(runtime_bridge,'protect_cache',side_effect=OSError('unavailable')), self.assertRaises(OSError):
+                runtime_bridge.remove(root)
+            self.assertTrue((root/'runtime'/'1.4.0'/'workflow.py').exists())
     def test_detailed_reconciliation_cannot_be_called_directly_from_the_other_workspace(self):
         from modules.excel_reconcile import merge_and_reconcile_excel
         with patch.object(sys,'frozen',True,create=True), patch('modules.runtime_access.require_ready'), \
