@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """快递批量查询：配置、数据清洗、浏览器会话（Shipment Track 版）。
 
-- 支持 DHL / DSV / EI / UPS（Playwright 有头浏览器）+ FedEx（官方 API）
+- 支持 DHL / DGF / DSV / EI / UPS（Playwright 有头浏览器）+ FedEx（官方 API）
 - 输出 Excel 新增「状态」列（读取到的原始状态，用于排查 bug）
   和「备注」列（错误信息 / FedEx 子单超过 40 需人工核查标记）
 """
@@ -83,6 +83,11 @@ TRACKING_CARRIER_CONFIG = {
 }
 
 
+TRACKING_CARRIER_CONFIG["DGF"] = dict(
+    TRACKING_CARRIER_CONFIG["DHL"], query_func="query_dgf_one", pdf_subdir="DGF"
+)
+
+
 def normalize_tracking_arrival_date(value):
     if value is None:
         return ""
@@ -158,6 +163,8 @@ def normalize_tracking_company_name(value):
 
     mapping = {
         "DHL": "DHL",
+        "DGF": "DGF",
+        "DHLGLOBALFORWARDING": "DGF",
         "DHLEXPRESS": "DHL",
         "UPS": "UPS",
         "UNITEDPARCELSERVICE": "UPS",
@@ -223,7 +230,7 @@ def prepare_tracking_input_rows(input_file):
         raise ValueError(
             "存在不支持的快递公司名称："
             + ", ".join(unsupported)
-            + "\n支持：DHL / DSV / EI / UPS / FedEx"
+            + "\n支持：DHL / DGF / DSV / EI / UPS / FedEx"
         )
 
     cleaned.sort(key=lambda row: (row["快递公司"], row["运单号"]))
@@ -314,7 +321,7 @@ class TrackingCarrierSession:
             setattr(
                 self.module,
                 "CUSTOM_DELIVERED_STATUSES",
-                tuple(self.delivery_statuses.get(self.carrier, ())),
+                tuple(self.delivery_statuses.get("DHL" if self.carrier == "DGF" else self.carrier, ())),
             )
 
         pdf_dir = self.output_dir / "pdf" / self.config["pdf_subdir"]

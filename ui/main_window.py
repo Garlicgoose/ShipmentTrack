@@ -118,7 +118,7 @@ class MainWindow(QMainWindow):
     def _build_ui(self):
         self.setWindowTitle("ShipmentTrack")
         self.setWindowIcon(QIcon(APP_ICON))
-        self.resize(1380, 880)
+        self.resize(1600, 1000)
         self.setMinimumSize(1080, 700)
         self.setStyleSheet(APP_STYLE)
 
@@ -131,8 +131,8 @@ class MainWindow(QMainWindow):
 
         content = QWidget()
         content_layout = QVBoxLayout(content)
-        content_layout.setContentsMargins(28, 24, 28, 18)
-        content_layout.setSpacing(16)
+        content_layout.setContentsMargins(20, 14, 20, 12)
+        content_layout.setSpacing(10)
         self.page_title = QLabel("跟踪")
         self.page_title.setObjectName("pageTitle")
         content_layout.addWidget(self.page_title)
@@ -306,12 +306,12 @@ class MainWindow(QMainWindow):
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(14)
+        layout.setSpacing(10)
 
         overview = QFrame()
         overview.setObjectName("card")
         overview_layout = QHBoxLayout(overview)
-        overview_layout.setContentsMargins(20, 13, 20, 13)
+        overview_layout.setContentsMargins(18, 9, 18, 9)
         overview_layout.setSpacing(16)
         self.delivery_ring = CircularProgress()
         overview_layout.addWidget(self.delivery_ring)
@@ -344,7 +344,7 @@ class MainWindow(QMainWindow):
         for carrier in CARRIER_NAMES:
             card = QFrame()
             card.setObjectName("averageCard")
-            card.setFixedSize(76, 58)
+            card.setFixedSize(68, 56)
             card_layout = QVBoxLayout(card)
             card_layout.setContentsMargins(8, 6, 8, 6)
             card_layout.setSpacing(1)
@@ -363,8 +363,8 @@ class MainWindow(QMainWindow):
         query_card = QFrame()
         query_card.setObjectName("card")
         query_layout = QVBoxLayout(query_card)
-        query_layout.setContentsMargins(18, 16, 18, 16)
-        query_layout.setSpacing(12)
+        query_layout.setContentsMargins(16, 10, 16, 10)
+        query_layout.setSpacing(7)
         query_title = QLabel("新建查询")
         query_title.setObjectName("sectionTitle")
         query_layout.addWidget(query_title)
@@ -422,13 +422,13 @@ class MainWindow(QMainWindow):
         results_shell = QWidget()
         results_shell_layout = QHBoxLayout(results_shell)
         results_shell_layout.setContentsMargins(0, 0, 0, 0)
-        results_shell_layout.setSpacing(14)
+        results_shell_layout.setSpacing(10)
 
         results_card = QFrame()
         results_card.setObjectName("card")
         results_layout = QVBoxLayout(results_card)
-        results_layout.setContentsMargins(18, 15, 18, 15)
-        results_layout.setSpacing(10)
+        results_layout.setContentsMargins(14, 10, 14, 10)
+        results_layout.setSpacing(6)
         results_title = QLabel("查询明细")
         results_title.setObjectName("sectionTitle")
         filter_row = QHBoxLayout()
@@ -474,14 +474,16 @@ class MainWindow(QMainWindow):
         # At the 1080x700 minimum window the results card must be allowed to
         # shrink without pushing the action bar over the table. At normal and
         # maximized sizes the stretch below still gives the table the extra room.
-        self.tracking_table.setMinimumHeight(140)
+        self.tracking_table.setMinimumHeight(220)
         self.tracking_table.verticalHeader().setVisible(False)
-        self.tracking_table.verticalHeader().setDefaultSectionSize(40)
+        self.tracking_table.verticalHeader().setDefaultSectionSize(36)
         self.tracking_table.cellClicked.connect(self._handle_tracking_cell_click)
         self.tracking_table.cellDoubleClicked.connect(self._show_tracking_detail)
         header = self.tracking_table.horizontalHeader()
-        for column in range(6):
+        for column in (0, 1, 3, 4, 5):
             header.setSectionResizeMode(column, QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(2, QHeaderView.Interactive)
+        header.resizeSection(2, 202)
         header.setSectionResizeMode(6, QHeaderView.Stretch)
         results_layout.addWidget(self.tracking_table, 1)
         self.tracking_log_title = QLabel("运行日志")
@@ -491,7 +493,7 @@ class MainWindow(QMainWindow):
         self.tracking_log.setObjectName("trackingLog")
         self.tracking_log.setReadOnly(True)
         self.tracking_log.setMinimumHeight(80)
-        self.tracking_log.setMaximumHeight(120)
+        self.tracking_log.setMaximumHeight(86)
         self.tracking_log.setPlaceholderText("运行日志")
         results_layout.addWidget(self.tracking_log)
         results_shell_layout.addWidget(results_card, 1)
@@ -508,6 +510,7 @@ class MainWindow(QMainWindow):
         actions_layout.addWidget(self.tracking_actions_title)
         self.tracking_actions_toggle = QPushButton("收起")
         self.tracking_actions_toggle.setObjectName("smallButton")
+        self.tracking_actions_toggle.setStyleSheet("padding: 0 3px;")
         self.tracking_actions_toggle.clicked.connect(
             lambda: self._set_tracking_actions_collapsed(
                 not self._tracking_actions_collapsed, manual=True
@@ -559,8 +562,10 @@ class MainWindow(QMainWindow):
             "操作" if self._tracking_actions_collapsed else "收起"
         )
         if self._tracking_actions_collapsed:
+            self.tracking_actions_bar.layout().setContentsMargins(5, 14, 5, 14)
             self.tracking_actions_bar.setFixedWidth(58)
         else:
+            self.tracking_actions_bar.layout().setContentsMargins(14, 14, 14, 14)
             self.tracking_actions_bar.setMinimumWidth(190)
             self.tracking_actions_bar.setMaximumWidth(220)
 
@@ -571,7 +576,7 @@ class MainWindow(QMainWindow):
         if self.width() == self._tracking_actions_last_width:
             return
         self._tracking_actions_last_width = self.width()
-        narrow = self.width() < 1220
+        narrow = self.width() < 1360
         # A resize resets the responsive state; the user can still toggle it
         # afterwards without any overlay being introduced.
         if narrow != self._tracking_actions_collapsed:
@@ -892,6 +897,10 @@ class MainWindow(QMainWindow):
             pod_item.setToolTip("点击打开 POD" if pod_exists else "没有 POD")
 
         carrier_key = str(result.get("快递公司", "")).strip().casefold()
+        if carrier_key == "dgf":
+            carrier_key = "dhl"
+        if carrier_key == "dgf":
+            carrier_key = "dhl"
         carrier = next(
             (name for name in CARRIER_NAMES if name.casefold() == carrier_key),
             None,
@@ -910,7 +919,7 @@ class MainWindow(QMainWindow):
         if "40" in remark or "人工复核" in remark or status in {"error", "blocked", "unknown"}:
             bucket = "attention"
             color = QColor("#AD6B09")
-        elif status in {"delivered", "completed"}:
+        elif result.get("is_delivered") is True or status in {"delivered", "completed"}:
             bucket = "delivered"
             color = QColor("#29845A")
         else:
@@ -923,6 +932,7 @@ class MainWindow(QMainWindow):
         }[bucket]
         self._tracking_counts[bucket] += 1
         self.tracking_table.item(row, 0).setData(Qt.UserRole, bucket)
+        self.tracking_table.item(row, 2).setToolTip(str(values[2]))
         self.tracking_table.item(row, 2).setForeground(color)
         self.tracking_table.item(row, 2).setBackground(status_background)
         self.tracking_table.item(row, 2).setTextAlignment(Qt.AlignCenter)

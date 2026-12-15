@@ -52,8 +52,8 @@ class NativeUiTests(unittest.TestCase):
             navigate.assert_called_once_with(1,'Excel 合并')
 
     def test_native_shell_has_three_pages_without_update_or_information_controls(self):
-        self.assertGreaterEqual(self.window.width(), 1380)
-        self.assertGreaterEqual(self.window.height(), 880)
+        self.assertGreaterEqual(self.window.width(), 1600)
+        self.assertGreaterEqual(self.window.height(), 1000)
         self.assertEqual(1080, self.window.minimumWidth())
         self.assertEqual(700, self.window.minimumHeight())
         self.assertEqual(3, self.window.stack.count())
@@ -130,6 +130,25 @@ class NativeUiTests(unittest.TestCase):
             list(self.window.carrier_average_labels),
         )
         self.assertEqual("一键整理 POD", self.window.organize_pods_button.text())
+
+    def test_dgf_status_and_timestamp_keep_space_at_responsive_breakpoint(self):
+        self.window.show()
+        self.window._append_tracking_result({
+            "运单号": "TEST001", "用时(秒)": 2.5, "快递公司": "DGF", "状态": "Shipment Delivered",
+            "抵达时间": "2026/11/5 17:06 (UTC +02:00)", "is_delivered": True,
+        })
+        self.assertEqual(1, self.window._tracking_counts["delivered"])
+        self.assertNotIn("DGF", self.window.carrier_average_labels)
+        self.assertEqual({"count": 1, "total": 2.5}, self.window._carrier_timings["DHL"])
+        for width in (1600, 1360, 1359, 1080):
+            self.window.resize(width, 1000 if width == 1600 else 780)
+            self.app.processEvents()
+            table = self.window.tracking_table
+            self.assertGreaterEqual(table.columnWidth(2), 200)
+            self.assertEqual(width < 1360, self.window._tracking_actions_collapsed)
+            if width == 1600:
+                self.assertGreaterEqual(table.height(), 400)
+                self.assertGreaterEqual(table.width(), 1050)
 
     def test_tracking_actions_use_a_fixed_right_sidebar(self):
         self.window.show()
@@ -420,6 +439,24 @@ class NativeUiTests(unittest.TestCase):
             self.store.load_delivery_statuses()["EI"],
         )
         self.assertEqual([], self.store.load_delivery_statuses()["DHL"])
+
+    def test_import_settings_preview_cancel_save_and_repeat(self):
+        page = self.window.settings_page
+        source = Path(self.temp_dir.name) / "other.json"
+        source.write_text('{"tracking_output_dir":"D:/Example","tracking_ei_email":"test@example.org"}')
+        old = self.store.load_settings()
+        with mock.patch("ui.settings_page.QFileDialog.getOpenFileName", return_value=("", "")):
+            page.import_button.click()
+        self.assertEqual("", page.import_note.text())
+        with mock.patch("ui.settings_page.QFileDialog.getOpenFileName", return_value=(str(source), "")):
+            page.import_button.click()
+            page.import_button.click()
+        self.assertEqual("test@example.org", page.ei_email.text())
+        self.assertEqual(old, self.store.load_settings())
+        page.save()
+        self.assertEqual("D:/Example", self.window.tracking_output.value())
+        self.assertEqual("test@example.org", self.store.load_settings()["tracking_ei_email"])
+        self.assertEqual("", page.import_note.text())
 
     def test_settings_page_exposes_fedex_api_validation(self):
         page = self.window.settings_page

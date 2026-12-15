@@ -1,6 +1,7 @@
 import re
 import time
 import random
+from datetime import datetime
 import math
 from pathlib import Path
 from urllib.parse import quote
@@ -497,7 +498,63 @@ def save_dhl_pdf(page, tracking_number):
         return ""
 
 
-def query_dhl_one(page, tracking_number, save_pdf=True):
+def dgf_delivery_time(text):
+    """Read the shipment's local time without converting to the PC timezone."""
+    flat = " ".join(text.split())
+    for label in (r"Delivery Date\s*/\s*Time", r"Last Update"):
+        match = re.search(
+            label + r"\s*:?\s*(?:[A-Za-z]+,\s*)?"
+            r"(?:([A-Za-z]+) (\d{1,2}),?|(\d{1,2}) ([A-Za-z]+)) (\d{4})"
+            r" (?:at )?(\d{1,2}):(\d{2})\s*(AM|PM)?(?:\s*\(UTC\s*([+-]\d{2}:\d{2})\))?",
+            flat, re.I)
+        if not match:
+            continue
+        month, day, alt_day, alt_month, year, hour, minute, period, offset = match.groups()
+        hour = int(hour)
+        if period:
+            if not 1 <= hour <= 12:
+                continue
+            hour = hour % 12 + (12 if period.upper() == "PM" else 0)
+        try:
+            stamp = datetime(int(year), MONTH_MAP[(month or alt_month).lower()],
+                             int(day or alt_day), hour, int(minute))
+        except (KeyError, ValueError):
+            continue
+        zone = f" (UTC {offset})" if offset else ""
+        return f"{stamp.year}/{stamp.month}/{stamp.day} {stamp:%H:%M}{zone}"
+    return ""
+
+
+def read_dgf_summary(text, number):
+    # Scope the status to the matching shipment, above the event history.
+    cards = re.split(r"Tracking Code\s*:\s*", text, flags=re.I)
+    for card in cards[1:]:
+        header = re.split(r"This shipment is handled by\s*:", card, maxsplit=1, flags=re.I)
+        if len(header) != 2:
+            continue
+        code = re.sub(r"\bPrint\b", "", header[0], flags=re.I)
+        if "".join(code.split()).casefold() != number.casefold():
+            continue
+        if not re.match(r"\s*DHL\s+Global\s+Forwarding\b", header[1], re.I):
+            continue
+        summary = re.split(r"\b(?:Origin|Shipment Details|Shipment Timeline|Event Log)\b",
+                           header[1], maxsplit=1, flags=re.I)[0]
+        updated = re.search(r"Last Update\s*:", summary, re.I)
+        if not updated:
+            return "Unknown", ""
+        before = summary[:updated.start()]
+        lines = [" ".join(line.split()) for line in before.splitlines() if line.strip()]
+        status = lines[-1] if lines else "Unknown"
+        return status, dgf_delivery_time(card)
+    return "Unknown", ""
+
+
+def query_dgf_one(page, tracking_number, save_pdf=True):
+    return query_dhl_one(page, tracking_number, save_pdf, forwarding=True)
+
+
+
+def query_dhl_one(page, tracking_number, save_pdf=True, *, forwarding=False):
     result = {
         "tracking_number": tracking_number,
         "status": "",
@@ -537,12 +594,29 @@ def query_dhl_one(page, tracking_number, save_pdf=True):
             "verify you are human",
             "security check",
             "access denied",
+            "you have been blocked",
         ]
         if any(word in page_text.lower() for word in blocked_words):
             result["status"] = "Blocked"
             result["is_delivered"] = "No"
             result["error"] = "DHL blocked or captcha"
             print(f"{tracking_number} -> Blocked or captcha")
+            return result
+
+        if forwarding:
+            status, stamp = read_dgf_summary(page_text, tracking_number)
+            delivered = matches_exact_status(status, default_statuses=("Shipment Delivered", "Delivered"),
+                                             custom_statuses=CUSTOM_DELIVERED_STATUSES)
+            result.update(status=status, is_delivered="Yes" if delivered else "No",
+                          shipment_timeline_clicked="No")
+            if delivered:
+                result.update(arrival_time=stamp, dgf_delivery_time=stamp, delivery_date=stamp)
+                if not stamp:
+                    result["flag"] = "未识别送达时间，请人工复核"
+                if save_pdf:
+                    result["pdf_file"] = save_dhl_pdf(page, tracking_number)
+                    if not result["pdf_file"]:
+                        result["error"] = "当前页 PDF 保存失败，请人工复核"
             return result
 
         status = extract_status(page, page_text)

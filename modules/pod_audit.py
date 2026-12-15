@@ -142,13 +142,15 @@ def choose_pod_samples(
         carrier_text = str(
             result.get("快递公司") or result.get("carrier") or ""
         ).strip()
+        if carrier_text.casefold() == "dgf":
+            carrier_text = "DHL"
         carrier = next(
             (name for name in configured if name.casefold() == carrier_text.casefold()),
             "",
         )
         status = str(result.get("状态") or result.get("status") or "").strip().casefold()
         delivered = bool(result.get("is_delivered")) or status in {
-            "delivered", "completed"
+            "delivered", "completed", "shipment delivered"
         }
         if not delivered or not pdf_file:
             continue

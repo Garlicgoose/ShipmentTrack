@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
     QFormLayout,
+    QFileDialog,
     QGroupBox,
     QHeaderView,
     QHBoxLayout,
@@ -25,6 +26,7 @@ from modules.settings_store import (
     DEFAULT_FILENAME_MAPPINGS, DEFAULT_POD_AUDIT_RATES,
     FilenameMapper, FilenameMappingRule,
 )
+from modules.settings_import import preview_settings
 from modules import fedex_module
 from ui.components import PathField
 from ui.workers import TaskWorker
@@ -262,7 +264,7 @@ class SettingsPage(QWidget):
 
         rate_hint = QLabel(
             "只填写 0 到 100 的整数；0 表示不抽查，100 表示全部抽查。\n"
-            "每个承运商独立生效，保存后写入 data\\settings.json。"
+            "DGF 与 DHL 合并抽查。Excel 中请填写 DGF 查询货代运单。"
         )
         rate_hint.setObjectName("muted")
         audit_page_layout.addWidget(rate_hint)
@@ -272,6 +274,13 @@ class SettingsPage(QWidget):
         outer.addWidget(self.settings_tabs, 1)
 
         save_row = QHBoxLayout()
+        self.import_button = QPushButton("导入设置")
+        self.import_button.setToolTip("选择另一版本 data 文件夹内的 settings.json")
+        self.import_button.clicked.connect(self.import_settings)
+        save_row.addWidget(self.import_button)
+        self.import_note = QLabel("")
+        self.import_note.setObjectName("muted")
+        save_row.addWidget(self.import_note)
         save_row.addStretch(1)
         save_button = QPushButton("保存设置")
         save_button.setObjectName("primaryButton")
@@ -279,8 +288,26 @@ class SettingsPage(QWidget):
         save_row.addWidget(save_button)
         outer.addLayout(save_row)
 
-    def load_values(self):
-        self.settings = self.store.load_settings()
+    def import_settings(self):
+        filename, _ = QFileDialog.getOpenFileName(
+            self, "选择另一版本 data 文件夹中的 settings.json", "", "设置文件 (*.json)")
+        if not filename:
+            return
+        try:
+            values, statuses, rules, skipped = preview_settings(filename, self.store)
+        except (OSError, ValueError, TypeError, RecursionError) as exc:
+            QMessageBox.warning(self, "无法导入设置", str(exc))
+            return
+        self.load_values(values, statuses, rules)
+        self.import_note.setText("已载入预览，请核对后保存。")
+        if skipped:
+            QMessageBox.warning(self, "部分凭据未导入",
+                                "当前 Windows 用户无法解密以下凭据，已保留原值。\n" + "、".join(skipped))
+
+    def load_values(self, values=None, statuses=None, rules=None):
+        self.settings = self.store.load_settings() if values is None else values
+        if statuses is None:
+            statuses = self.store.load_delivery_statuses()
         self.fedex_key.setText(self.settings["fedex_api_key"])
         self.fedex_secret.setText(self.settings["fedex_api_secret"])
         self.ei_email.setText(self.settings["tracking_ei_email"])
@@ -301,10 +328,10 @@ class SettingsPage(QWidget):
         for carrier in self.audit_rate_inputs:
             self.set_audit_rate(carrier, rates.get(carrier, DEFAULT_POD_AUDIT_RATES[carrier]))
         self.mapping_table.setRowCount(0)
-        for rule in self.store.load_mappings():
+        for rule in (self.store.load_mappings() if rules is None else rules):
             self.add_mapping(rule)
         self.status_table.setRowCount(0)
-        for carrier, values in self.store.load_delivery_statuses().items():
+        for carrier, values in statuses.items():
             for value in values:
                 self.add_delivery_status(carrier, value)
 
@@ -572,5 +599,6 @@ class SettingsPage(QWidget):
         self.store.save_mappings(rules)
         self.store.save_delivery_statuses(delivery_statuses)
         self.settings = settings
+        self.import_note.clear()
         self.saved.emit(dict(settings))
         self.message.emit("设置已保存")

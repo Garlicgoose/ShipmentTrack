@@ -10,6 +10,11 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+from modules.expiry import stop_if_expired
+
+if __name__ == "__main__" and stop_if_expired():
+    sys.exit(0)
+
 from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtCore import QTimer
@@ -136,7 +141,11 @@ def main():
         return 1
 
     win = MainWindow()
-    win.show()
+    bounds = win.screen().availableGeometry()
+    if win.width() > bounds.width() - 24 or win.height() > bounds.height() - 56:
+        win.showMaximized()
+    else:
+        win.show()
     return app.exec()
 
 

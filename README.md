@@ -1,6 +1,6 @@
 # ShipmentTrack 最终版（1.4.0）
 
-PySide6 原生 Windows 工具，用于批量查询 DHL / DSV / EI / UPS / FedEx
+PySide6 原生 Windows 工具，用于批量查询 DHL / DGF / DSV / EI / UPS / FedEx
 运单状态、下载已送达货件的 POD，以及合并并核对检验表和 Droplist。
 
 保留快递查询、POD 文件处理及 Excel 合并工作流，应用不再检查或提示后续版本。
@@ -15,8 +15,8 @@ python main.py
 ```
 powershell -ExecutionPolicy Bypass -File build.ps1 -DistRoot E:\ShipmentTrackBuild
 # 1) PyInstaller ShipmentTrack.spec（onedir，collect_all playwright）
-# 2) 将两份默认映射 JSON 复制到 data / 复制使用说明.txt
-# 产物: 指定目录\Shipment Track\Shipment Track.exe（整文件夹拷贝使用）
+# 2) 用 NSIS 3 打包。可用 -MakeNsis 指定 makensis.exe 的绝对路径。
+# 产物 ShipmentTrackFull140-Setup-x64.exe
 # Edge / Google Chrome 由用户在设置页选择并自动检测
 # 注意: build.ps1 必须保存为 UTF-8 with BOM（PS5.1 中文乱码问题）
 # 旧 dist/data 有设置或本地运行数据时构建会拒绝覆盖，务必指定独立空目录
@@ -55,7 +55,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1 -DistRoot E:\ShipmentTrackBui
   会被安全忽略，不会移动、删除或重命名来源文件夹。
 - 映射设置提供包含/完全/正则匹配方式、真实文件名预览和推荐规则补充；
   使用说明见 `docs/FILENAME_MAPPING_GUIDE.md`。
-- 更新：启动后静默检查新版本；左下角“应用信息”可查看版本、更新日志或手动检查。
+- 设置可从另一个版本的 data/settings.json 导入，保存前可预览。
 - 跟踪页的“结果操作”集中放置结果文件、POD 抽查、整理和 FedEx 任务中心入口；
   右侧固定栏在窄窗口自动折叠；“运行日志”在表格下方独立显示，不会让工具栏覆盖表格。
 
@@ -140,7 +140,7 @@ requirements.txt（经过打包验证的依赖版本）
 - DSV 详情页依次尝试实际结果链接、文字元素和结果卡片位置点击。
 - DHL 的 Delivered 只允许来自当前状态区域，历史事件全文不再确认送达。
 - 设置页可直接验证 FedEx API；OAuth token 按 API 凭据隔离。
-- 更新文件下载后必须通过 SHA-256 校验，程序退出后再安全替换 EXE。
+- 交付时使用 SHA-256 核验安装包。此版本没有在线更新入口。
 
 ## 1.2 POD 抽查
 

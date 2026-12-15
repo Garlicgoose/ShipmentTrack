@@ -230,7 +230,7 @@ def run_tracking(
                 delivered = _is_delivered_truthy(raw_result.get("is_delivered"))
                 arrival_time = ""
                 if delivered:
-                    arrival_time = normalize_tracking_arrival_date(
+                    arrival_time = raw_result.get("dgf_delivery_time") or normalize_tracking_arrival_date(
                         raw_result.get("arrival_time", "") or ""
                     )
 

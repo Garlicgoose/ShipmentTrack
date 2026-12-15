@@ -9,19 +9,26 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PackagingConfigTests(unittest.TestCase):
+    def test_exe_installer_removes_only_listed_files(self):
+        script = (ROOT / "build.ps1").read_text("utf-8-sig")
+        self.assertIn("package_exe.py", script)
+        self.assertNotIn("package_msi", script)
+        installer = (ROOT / "installer.nsi").read_text("utf-8-sig")
+        self.assertIn("WriteUninstaller", installer)
+        self.assertNotIn("rmdir /r", installer.lower())
+        self.assertIn('!include "remove.nsh"', installer)
+
     def test_build_does_not_copy_or_bundle_chromium(self):
         script = (ROOT / "build.ps1").read_text("utf-8-sig")
         self.assertNotIn("copy chromium", script.casefold())
         self.assertNotIn("chrome-win64\\*", script)
         self.assertIn("Edge/Chrome", script)
-        self.assertIn("delivery_status_mappings.json", script)
 
     def test_build_uses_data_folder_without_machine_id_utility(self):
         script = (ROOT / "build.ps1").read_text("utf-8-sig")
         self.assertNotIn("GetMachineId", script)
         self.assertNotIn('"machine_id.py"', script)
         self.assertIn('$dataDir = Join-Path $dist "data"', script)
-        self.assertIn("-Destination $dataDir", script)
         self.assertIn("输出目录包含运行数据", script)
         self.assertIn("--distpath $distBase", script)
 
@@ -147,13 +154,6 @@ class PackagingConfigTests(unittest.TestCase):
         self.assertIn("collect_all_imports", trim)
         self.assertIn("PySide6/translations", trim)
         self.assertIn("playwright/driver/package/lib/vite", trim)
-
-    def test_build_creates_complete_versioned_windows_archive(self):
-        script = (ROOT / "build.ps1").read_text("utf-8-sig")
-        self.assertIn("Compress-Archive -LiteralPath $dist", script)
-        self.assertIn("ShipmentTrack-{0}-windows-x64.zip", script)
-        self.assertIn("CURRENT_VERSION", script)
-        self.assertIn("Release archive was not created", script)
 
     def test_packaged_app_has_offline_smoke_mode(self):
         main_source = (ROOT / "main.py").read_text("utf-8")

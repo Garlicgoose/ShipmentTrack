@@ -1,12 +1,28 @@
 # ShipmentTrack 最终版
 
-快递批量查询工具（DHL / DSV / EI / UPS / FedEx）。
+快递批量查询工具（DHL / DGF / DSV / EI / UPS / FedEx）。
+
+## Windows x64 安装与使用期限
+
+运行 ShipmentTrackFull140-Setup-x64.exe，安装完成后从开始菜单打开 Shipment Track 1.4.0。两版可以同时安装，各自保存设置。按电脑当地日期，从 2027 年 7 月 15 日 当天起，下一次启动会自动卸载本版程序、模块和快捷方式。用户配置、浏览器资料、Excel、查询结果和 PDF 保留。单独复制程序文件不能注册卸载程序。
+
+## 从其他版本导入
+
+打开「设置 → 导入设置」，选中旧版本或另一版本的 data\settings.json，核对预览后点击「保存设置」。旧版也可选择程序目录下的 settings.json。只导入本版支持的设置和同目录的抵达状态。完整版还会读取同目录的文件名映射。来源缺少的合并设置沿用当前值。跨 Windows 账户无法解密的凭据会提示重新填写。请只选可信配置，并核对浏览器和输出路径。
+
+默认配置位置
+- 独立版 %LOCALAPPDATA%\Programs\ShipmentTrackOnly10\data\settings.json
+- 完整版 %LOCALAPPDATA%\Programs\ShipmentTrackFull140\data\settings.json
+
+## 货代查询
+
+Excel 的承运商列填 DGF，查询 DHL Global Forwarding。当前状态为 Shipment Delivered 时，优先取 Delivery Date / Time，缺失时取 Last Update，保留时区。开启 POD 后直接打印当前详情页。填 DHL 时使用原快递查询和时间轴打印流程。DGF 在明细中单列，平均耗时和 POD 抽查计入 DHL。
 
 ## 功能
 
 - 读取 Excel（第一列=快递公司，第二列=运单号），批量查询运单状态
 - 每个快递（DHL/DSV/EI/UPS）执行前自动预热：打开官网、关闭 cookie/欢迎弹窗等浮层，再开始查询
-- DHL / DSV / EI / UPS 通过外接浏览器查询；FedEx 状态通过官方 API 查询，
+- DHL / DGF / DSV / EI / UPS 通过外接浏览器查询；FedEx 状态通过官方 API 查询，
   送达后用系统真实 Microsoft Edge 保存官网查询页面
 - DHL、UPS、EI、DSV 已送达时自动保存 POD；FedEx 网页 POD 进入可恢复任务中心
 - 输出结果 Excel：运单号 / 快递公司 / **状态** / 抵达时间 / 用时(秒) / 备注
@@ -86,7 +102,7 @@ Shipment Track\
 ```
 
 程序使用电脑已安装的 Edge 或 Google Chrome，不需要另行下载 Chromium。
-查询过程中可点击“暂停查询”。当前运单完成后会暂停，点击“继续查询”从下一票接着处理。左下角“应用信息”可查看 v1.3 更新日志或检查更新。
+查询过程中可点击“暂停查询”。当前运单完成后会暂停，点击“继续查询”从下一票接着处理。
 
 ## 常见问题
 
