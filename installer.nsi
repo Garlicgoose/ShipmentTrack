@@ -13,7 +13,7 @@ SetCompressor /SOLID zlib
 !define MUI_ICON "${APPICON}"
 !define MUI_UNICON "${APPICON}"
 !define MUI_WELCOMEPAGE_TITLE "安装 ${TITLE}"
-!define MUI_WELCOMEPAGE_TEXT "本程序将安装到当前 Windows 用户的开始菜单。$\r$\n$\r$\n从 ${LIMIT} 起，启动此版本将自动卸载本版程序和快捷方式。个人设置、运单、查询结果和 PDF 将保留。$\r$\n$\r$\n请在安装前关闭本版本的其他窗口。"
+!define MUI_WELCOMEPAGE_TEXT "本程序将安装到当前 Windows 用户的开始菜单。$\r$\n$\r$\n请在安装前关闭本版本的其他窗口，然后按向导完成安装。"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH

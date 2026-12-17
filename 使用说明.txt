@@ -2,9 +2,9 @@
 
 快递批量查询工具（DHL / DGF / DSV / EI / UPS / FedEx）。
 
-## Windows x64 安装与使用期限
+## Windows x64 安装
 
-运行 ShipmentTrack-1.5.0-Setup-x64.exe，安装完成后从开始菜单打开 Shipment Track 1.5.0。两版可以同时安装，各自保存设置。按电脑当地日期，从 2027 年 6 月 15 日 当天起，下一次启动会自动卸载本版程序、模块和快捷方式。用户配置、浏览器资料、Excel、查询结果和 PDF 保留。单独复制程序文件不能注册卸载程序。
+运行 ShipmentTrack-1.5.0-Setup-x64.exe，安装完成后从开始菜单打开 Shipment Track 1.5.0。两版可以同时安装，各自保存设置。
 
 ## 从其他版本导入
 

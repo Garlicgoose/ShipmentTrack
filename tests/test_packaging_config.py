@@ -9,6 +9,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PackagingConfigTests(unittest.TestCase):
+    def test_installer_welcome_uses_standard_text(self):
+        source = (ROOT / "installer.nsi").read_text("utf-8-sig")
+        welcome = next(line for line in source.splitlines() if line.startswith("!define MUI_WELCOMEPAGE_TEXT "))
+        self.assertIn("按向导完成安装", welcome)
+        for word in ("LIMIT", "2027", "到期", "自动卸载", "不能使用"):
+            self.assertNotIn(word, welcome)
+        guide = (ROOT / "使用说明.txt").read_text("utf8")
+        self.assertNotRegex(guide, r"2027.?年|2027-")
+
+
     def test_exe_installer_removes_only_listed_files(self):
         script = (ROOT / "build.ps1").read_text("utf-8-sig")
         self.assertIn("package_exe.py", script)
@@ -212,7 +222,7 @@ class PackagingConfigTests(unittest.TestCase):
             sums = (ROOT / "release/1.5.0-SHA256SUMS.txt").read_text("utf8").split()
             self.assertEqual([manifest["sha256"], "ShipmentTrack-1.5.0-Setup-x64.exe"], sums)
             self.assertEqual(
-                "https://raw.githubusercontent.com/Garlicgoose/ShipmentTrack/v1.5.0-raw-20261217/release/Shipment%20Track.exe",
+                "https://raw.githubusercontent.com/Garlicgoose/ShipmentTrack/v1.5.0-raw-r2-20261217/release/Shipment%20Track.exe",
                 manifest["exe_url"],
             )
             self.assertEqual(manifest["sha256"], hashlib.sha256(executable.read_bytes()).hexdigest())
