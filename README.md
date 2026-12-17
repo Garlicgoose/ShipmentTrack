@@ -1,4 +1,4 @@
-# ShipmentTrack 最终版（1.4.0）
+# ShipmentTrack 完整版（1.5.0）
 
 PySide6 原生 Windows 工具，用于批量查询 DHL / DGF / DSV / EI / UPS / FedEx
 运单状态、下载已送达货件的 POD，以及合并并核对检验表和 Droplist。
@@ -16,7 +16,7 @@ python main.py
 powershell -ExecutionPolicy Bypass -File build.ps1 -DistRoot E:\ShipmentTrackBuild
 # 1) PyInstaller ShipmentTrack.spec（onedir，collect_all playwright）
 # 2) 用 NSIS 3 打包。可用 -MakeNsis 指定 makensis.exe 的绝对路径。
-# 产物 ShipmentTrackFull140-Setup-x64.exe
+# 产物 ShipmentTrack-1.5.0-Setup-x64.exe
 # Edge / Google Chrome 由用户在设置页选择并自动检测
 # 注意: build.ps1 必须保存为 UTF-8 with BOM（PS5.1 中文乱码问题）
 # 旧 dist/data 有设置或本地运行数据时构建会拒绝覆盖，务必指定独立空目录

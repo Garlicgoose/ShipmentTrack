@@ -39,9 +39,9 @@ $env:SHIPMENTTRACK_AUTHORIZATION_SOURCE = [string]$authorizationSource
 Write-Host "=== Step 1: obfuscate authorization core ==="
 pyarmor gen -O $authObfuscated -r license.py $authorizationPackage
 if ($LASTEXITCODE -ne 0) { throw "PyArmor authorization obfuscation failed." }
-pyarmor gen -O (Join-Path $authObfuscated 'modules') modules/control_runtime.py modules/device_rules.py modules/runtime_access.py modules/runtime_bridge.py
+pyarmor gen -O (Join-Path $authObfuscated 'modules') modules/control_runtime.py modules/device_rules.py modules/runtime_access.py modules/runtime_bridge.py modules/expiry.py
 if ($LASTEXITCODE -ne 0) { throw 'PyArmor runtime protection failed.' }
-foreach ($protectedModule in @('control_runtime','device_rules','runtime_access','runtime_bridge')) {
+foreach ($protectedModule in @('control_runtime','device_rules','runtime_access','runtime_bridge','expiry')) {
   if (-not (Test-Path -LiteralPath (Join-Path $authObfuscated "modules\$protectedModule.py"))) { throw "Protected module missing: $protectedModule" }
 }
 New-Item -ItemType Directory -Path $authRuntime -Force | Out-Null

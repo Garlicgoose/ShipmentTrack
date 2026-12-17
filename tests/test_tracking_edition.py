@@ -70,18 +70,18 @@ def test_dgf_current_detail_print_and_export(tmp_path):
 
 
 def test_expiry_only_for_frozen_installed_edition():
-    assert expiry.EXPIRES == date(2027, 7, 15)
+    assert expiry.EXPIRES == date(2027, 6, 15)
     with patch.object(expiry, "date") as clock, patch.object(expiry, "request_uninstall") as uninstall, \
          patch.object(sys, "frozen", True, create=True):
         clock.today.return_value = expiry.EXPIRES - timedelta(days=1)
         assert not expiry.stop_if_expired()
         uninstall.assert_not_called()
-        for day in (expiry.EXPIRES, date(2028, 1, 1)):
+        for day in (expiry.EXPIRES, expiry.EXPIRES + timedelta(days=1), date(2028, 1, 1)):
             clock.today.return_value = day
             assert expiry.stop_if_expired()
         sys.frozen = False
         assert expiry.stop_if_expired()
-        assert uninstall.call_count == 2
+        assert uninstall.call_count == 3
 
 
 def test_uninstall_rejects_unrelated_copy(tmp_path):
@@ -119,3 +119,28 @@ def test_dgf_print_in_edge(tmp_path):
         assert "K000123" in printed and "Shipment Delivered" in printed
         assert "Delivery Date / Time" in printed
         browser.close()
+
+
+def test_expiry_cannot_be_changed_by_configuration(tmp_path):
+    from modules.settings_store import SettingsStore
+    path = tmp_path / "settings.json"
+    path.write_text('{"expiry":"2099-01-01","EXPIRES":"2099-01-01"}')
+    SettingsStore(settings_path=path).load_settings()
+    assert expiry.EXPIRES == date(2027, 6, 15)
+    main = Path("main.py").read_text("utf8")
+    assert main.index("stop_if_expired():") < main.index("from PySide6")
+    assert Path("modules/app_updater.py").read_text("utf8").count("FINAL_BUILD = True") == 1
+
+
+def test_missing_uninstaller_stops_without_removing_data(tmp_path):
+    import winreg
+    app = tmp_path / expiry.EXE
+    app.touch()
+    sentinel = tmp_path / "result.xlsx"
+    sentinel.write_bytes(b"keep")
+    with patch("winreg.OpenKey"), patch("winreg.QueryValueEx", return_value=(str(tmp_path), winreg.REG_SZ)), \
+         patch.object(sys, "executable", str(app)), patch("subprocess.Popen") as launch:
+        with unittest.TestCase().assertRaises(OSError):
+            expiry.request_uninstall()
+        launch.assert_not_called()
+    assert sentinel.read_bytes() == b"keep"

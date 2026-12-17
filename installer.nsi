@@ -29,13 +29,61 @@ Function un.confirm
 done:
 FunctionEnd
 
+Var Migration
+Var TemporaryInstaller
+
+Function .onInit
+  StrCpy $Migration "0"
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/MIGRATE" $1
+  IfErrors normal
+  StrCpy $Migration "1"
+normal:
+  StrCmp $EXEFILE "${APP}" 0 doneInit
+  IfFileExists "$EXEDIR\_internal\*.*" 0 invalidUpdate
+  GetTempFileName $TemporaryInstaller
+  Delete $TemporaryInstaller
+  StrCpy $TemporaryInstaller "$TemporaryInstaller.exe"
+  CopyFiles /SILENT "$EXEPATH" "$TemporaryInstaller"
+  IfErrors invalidUpdate
+  Exec '"$TemporaryInstaller" /S /MIGRATE /D=$EXEDIR'
+  Quit
+invalidUpdate:
+  MessageBox MB_OK "无法定位旧版本，请运行完整安装包。" /SD IDOK
+  SetErrorLevel 2
+  Quit
+doneInit:
+FunctionEnd
+
 Section "Application"
   SetShellVarContext current
+  StrCmp $Migration "1" newInstall
   ReadRegStr $0 HKCU "${KEY}" "InstallLocation"
   StrCmp $0 "" newInstall
   StrCpy $INSTDIR "$0"
 newInstall:
+  StrCpy $2 100
+waitApp:
+  IfFileExists "$INSTDIR\${APP}" 0 appReady
+  ClearErrors
+  FileOpen $3 "$INSTDIR\${APP}" a
+  IfErrors waitMore
+  FileClose $3
+  Goto appReady
+waitMore:
+  Sleep 200
+  IntOp $2 $2 - 1
+  IntCmp $2 0 appBusy waitApp waitApp
+appBusy:
+  MessageBox MB_OK "请关闭本版本所有窗口后重试安装。" /SD IDOK
+  SetErrorLevel 3
+  Quit
+appReady:
+  SetOverwrite on
+  ClearErrors
   !include "files.nsh"
+  IfErrors installFailed
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\${TITLE}.lnk" "$INSTDIR\${APP}"
@@ -46,6 +94,14 @@ newInstall:
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+  Delete "$SMPROGRAMS\Shipment Track 1.4.0.lnk"
+  StrCmp $Migration "1" 0 installDone
+  Exec '"$INSTDIR\${APP}"'
+  Goto installDone
+installFailed:
+  SetErrorLevel 4
+  MessageBox MB_OK "安装未完成，请关闭程序后重新运行安装包。" /SD IDOK
+installDone:
 SectionEnd
 
 Section "Uninstall"

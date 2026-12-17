@@ -16,23 +16,12 @@ from urllib.request import Request, urlopen
 from units import get_data_path
 
 
-CURRENT_VERSION = "1.4.0"
+CURRENT_VERSION = "1.5.0"
 FINAL_BUILD = True
 UPDATE_MANIFEST_URL = (
     "https://raw.githubusercontent.com/Garlicgoose/ShipmentTrack/main/release/update.json"
 )
-CURRENT_CHANGELOG = (
-    "修复 EI S 海运单状态读取；页面使用内部运单号时仍按当前查询正确匹配官网状态",
-    "FedEx POD 整理手动/自动、连续/分段模式，支持整票暂停、失败恢复、刷新和单列 Excel",
-    "EI S 海运使用 Dashboard 表单定位 TRACK，并等待运单号与状态完整显示",
-    "Droplist 支持变化的 Sheet 表头、自检定位和更清晰的 Shipment 异常详情",
-    "UPS POD 校验 PDF 中的运单号，打印空白或错单时自动重打一次",
-    "跟踪查询可在当前运单完成后暂停并继续",
-    "UPS POD 改用可见浏览器打印并拒绝保存空白 PDF",
-    "左下角改为应用信息入口，集中显示当前版本、更新日志和检查更新",
-    "修复独立发布包缺少运行组件时无法启动的问题",
-    "完善 0.92 的 Shipment 核对与 FedEx 官网直链下载功能",
-)
+CURRENT_CHANGELOG = ()
 
 
 class UpdateError(RuntimeError):

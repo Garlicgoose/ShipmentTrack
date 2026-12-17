@@ -18,6 +18,15 @@ class PackagingConfigTests(unittest.TestCase):
         self.assertNotIn("rmdir /r", installer.lower())
         self.assertIn('!include "remove.nsh"', installer)
 
+    def test_legacy_update_installer_registers_in_place_and_keeps_data(self):
+        installer = (ROOT / "installer.nsi").read_text("utf-8-sig")
+        self.assertIn('/MIGRATE /D=$EXEDIR', installer)
+        self.assertIn('WriteUninstaller', installer)
+        self.assertIn('StrCmp $Migration "1" newInstall', installer)
+        package = (ROOT / "scripts/package_exe.py").read_text("utf8")
+        self.assertIn("legacy_payload_files.json", package)
+        self.assertNotIn('Delete "$INSTDIR\\\\data\\\\settings.json"', installer)
+
     def test_build_does_not_copy_or_bundle_chromium(self):
         script = (ROOT / "build.ps1").read_text("utf-8-sig")
         self.assertNotIn("copy chromium", script.casefold())
@@ -90,7 +99,7 @@ class PackagingConfigTests(unittest.TestCase):
         guide = (ROOT / "使用说明.txt").read_text("utf-8")
         self.assertIn("Microsoft Edge 或 Google Chrome", readme)
         self.assertIn("不需要另行下载 Chromium", guide)
-        self.assertIn("ShipmentTrack 最终版（1.4.0）", readme)
+        self.assertIn("ShipmentTrack 完整版（1.5.0）", readme)
         self.assertIn("一键整理 POD", readme)
         self.assertIn("分别点“保存”", readme)
         self.assertIn("连续模式处理当前队列的全部待办票", readme)
@@ -200,11 +209,10 @@ class PackagingConfigTests(unittest.TestCase):
         published_version = tuple(map(int, manifest["version"].split(".")))
         self.assertLessEqual(published_version, current_version)
         if published_version == current_version:
-            self.assertEqual(
-                manifest["sha256"],
-                hashlib.sha256(executable.read_bytes()).hexdigest(),
-            )
-            self.assertNotIn("/main/release/", manifest["exe_url"])
+            sums = (ROOT / "release/1.5.0-SHA256SUMS.txt").read_text("utf8").split()
+            self.assertEqual([manifest["sha256"], "ShipmentTrack-1.5.0-Setup-x64.exe"], sums)
+            self.assertTrue(manifest["exe_url"].endswith("/v1.5.0/" + sums[1]))
+            self.assertEqual([], manifest["notes"])
 
 
 if __name__ == "__main__":

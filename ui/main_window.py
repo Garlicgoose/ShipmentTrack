@@ -78,7 +78,6 @@ class MainWindow(QMainWindow):
             detected = detect_browser_path(self.settings.get("browser_type", "edge"))
             if detected:
                 self.settings["browser_path"] = detected
-                self.store.save_settings(self.settings)
 
         self._tracking_worker = None
         self._tracking_pause = None

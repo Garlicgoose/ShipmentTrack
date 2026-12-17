@@ -44,6 +44,18 @@ class NativeUiTests(unittest.TestCase):
         self.app.processEvents()
         self.temp_dir.cleanup()
 
+    def test_startup_browser_detection_preserves_existing_settings_bytes(self):
+        path = Path(self.temp_dir.name) / "preserve.json"
+        original = b'{"tracking_output_dir":"E:/Sample","unknown_key":"keep"}'
+        path.write_bytes(original)
+        store = SettingsStore(settings_path=path)
+        with mock.patch("ui.main_window.detect_browser_path", return_value="C:/Browser/msedge.exe"):
+            window = MainWindow(settings_store=store)
+        self.assertEqual(original, path.read_bytes())
+        self.assertEqual("C:/Browser/msedge.exe", window.settings["browser_path"])
+        window.close()
+        window.deleteLater()
+
     def test_workspace_navigation_uses_its_current_business_title(self):
         with mock.patch('ui.main_window.workspace',return_value=1):
             self.window._apply_workspace()
@@ -89,7 +101,7 @@ class NativeUiTests(unittest.TestCase):
                 for carrier, field in self.window.settings_page.audit_rate_inputs.items()
             },
         )
-        self.assertEqual("1.4.0", APP_VERSION)
+        self.assertEqual("1.5.0", APP_VERSION)
 
     def test_tracking_page_has_smooth_progress_and_live_table(self):
         self.assertGreaterEqual(self.window.tracking_table.minimumHeight(), 140)

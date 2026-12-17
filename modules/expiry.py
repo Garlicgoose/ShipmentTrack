@@ -4,9 +4,9 @@ from pathlib import Path
 import subprocess
 import sys
 
-EXPIRES = date(2027, 7, 15)
+EXPIRES = date(2027, 6, 15)
 PRODUCT = "ShipmentTrackFull140"
-TITLE = "Shipment Track 1.4.0"
+TITLE = "Shipment Track 1.5.0"
 EXE = "Shipment Track.exe"
 RUNTIME = "1.4.0"
 KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall" + "\\" + PRODUCT

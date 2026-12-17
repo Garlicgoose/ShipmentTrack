@@ -88,7 +88,7 @@ a.binaries = [
 # Analysis must inspect the plain modules to discover cryptography, then the
 # archive entries are replaced with their PyArmor-generated counterparts.
 def _protected_source(name):
-    if name in {"modules.control_runtime", "modules.device_rules", "modules.runtime_access", "modules.runtime_bridge"}:
+    if name in {"modules.control_runtime", "modules.device_rules", "modules.runtime_access", "modules.runtime_bridge", "modules.expiry"}:
         return auth_obfuscated / Path(*name.split('.')).with_suffix('.py')
     if name == "license":
         return auth_obfuscated / "license.py"
