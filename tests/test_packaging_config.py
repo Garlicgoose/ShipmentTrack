@@ -211,7 +211,11 @@ class PackagingConfigTests(unittest.TestCase):
         if published_version == current_version:
             sums = (ROOT / "release/1.5.0-SHA256SUMS.txt").read_text("utf8").split()
             self.assertEqual([manifest["sha256"], "ShipmentTrack-1.5.0-Setup-x64.exe"], sums)
-            self.assertTrue(manifest["exe_url"].endswith("/v1.5.0/" + sums[1]))
+            self.assertEqual(
+                "https://raw.githubusercontent.com/Garlicgoose/ShipmentTrack/v1.5.0-raw-20261217/release/Shipment%20Track.exe",
+                manifest["exe_url"],
+            )
+            self.assertEqual(manifest["sha256"], hashlib.sha256(executable.read_bytes()).hexdigest())
             self.assertEqual([], manifest["notes"])
 
 
