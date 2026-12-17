@@ -144,3 +144,15 @@ def test_missing_uninstaller_stops_without_removing_data(tmp_path):
             expiry.request_uninstall()
         launch.assert_not_called()
     assert sentinel.read_bytes() == b"keep"
+
+
+def test_uninstall_failure_has_neutral_message_and_keeps_user_files(tmp_path):
+    with patch.object(expiry, "date") as clock, patch.object(sys, "frozen", True, create=True), \
+         patch.object(expiry, "request_uninstall", side_effect=OSError("fixture")), \
+         patch("ctypes.windll.user32.MessageBoxW") as message:
+        clock.today.return_value = expiry.EXPIRES
+        assert expiry.stop_if_expired()
+        text = message.call_args.args[1]
+        assert text == "当前无法启动应用。请重新安装或联系管理员。"
+        for marker in ("到期", "期限", "2027", "自动卸载"):
+            assert marker not in text

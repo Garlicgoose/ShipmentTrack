@@ -222,7 +222,7 @@ class PackagingConfigTests(unittest.TestCase):
             sums = (ROOT / "release/1.5.0-SHA256SUMS.txt").read_text("utf8").split()
             self.assertEqual([manifest["sha256"], "ShipmentTrack-1.5.0-Setup-x64.exe"], sums)
             self.assertEqual(
-                "https://raw.githubusercontent.com/Garlicgoose/ShipmentTrack/v1.5.0-raw-r2-20261217/release/Shipment%20Track.exe",
+                "https://raw.githubusercontent.com/Garlicgoose/ShipmentTrack/v1.5.0-raw-r3-20261217/release/Shipment%20Track.exe",
                 manifest["exe_url"],
             )
             self.assertEqual(manifest["sha256"], hashlib.sha256(executable.read_bytes()).hexdigest())

@@ -36,6 +36,6 @@ def stop_if_expired():
         except (OSError, ValueError, TypeError):
             import ctypes
             ctypes.windll.user32.MessageBoxW(
-                None, f"本版本已到期，无法启动卸载。请在 Windows 已安装的应用中卸载 {TITLE}。",
+                None, "当前无法启动应用。请重新安装或联系管理员。",
                 TITLE, 0x30)
     return True
